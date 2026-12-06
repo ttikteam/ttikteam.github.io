@@ -438,11 +438,14 @@ mark { color: inherit; background: linear-gradient(transparent 55%, var(--hl) 55
 .cats2 .cat b { font-family: 'Paperlogy', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
 .cats2 .cat span { font-size: 14px; color: var(--subtle); }
 
-.cta2 { background: var(--hl); padding: 92px 0; margin-top: 112px; text-align: center; }
+/* 맨 아래 받기 칸은 앱 홈의 「궁금한 상품은 띡 찍어 보세요」 검은 카드와 같은 판(운영자 2026-12-07, 노랑에서 바꿈):
+   backgroundDarkLit(#292929) → backgroundDark(#111111). */
+.cta2 { background: linear-gradient(180deg, #292929, #111111); color: #FFFFFF; padding: 92px 0; margin-top: 112px; text-align: center; }
 .cta2 h2 { font-size: 42px; line-height: 1.28; margin: 0; }
-.cta2 p { color: #3A3A1A; margin: 14px 0 0; font-size: 16px; }
+.cta2 p { color: rgba(255,255,255,.78); margin: 14px 0 0; font-size: 16px; }
 .cta2 .stores { justify-content: center; }
-.cta2 .stores a.alt { background: transparent; }
+.cta2 .stores a { background: #FFFFFF; color: #111111; }
+.cta2 .stores a.alt { background: transparent; color: #FFFFFF; box-shadow: inset 0 0 0 1.5px #FFFFFF; }
 .cta2 + .foot { margin-top: 0; border-top: 0; }
 
 @media (max-width: 860px) {
@@ -605,7 +608,7 @@ mark { color: inherit; background: linear-gradient(transparent 55%, var(--hl) 55
 
 <div class="sec2">
   <h2 class="h">어떤 상품이 들어 있나요?</h2>
-  <p class="lead">일본 드럭스토어·돈키호테에서 많이 사는 상품부터 채우고 있어요. 숫자는 이 페이지를 만든 날 기준이에요.</p>
+  <p class="lead">일본 드럭스토어·돈키호테에서 많이 사는 상품부터 채우고 있어요. 계속 상품이 업데이트되고 있어요.</p>
   <div class="cats2"><div class="cat"><b>17,155</b><span>뷰티</span></div><div class="cat"><b>15,709</b><span>식품</span></div><div class="cat"><b>10,932</b><span>생활용품</span></div><div class="cat"><b>2,274</b><span>의약품</span></div><div class="cat"><b>1,046</b><span>건강식품</span></div></div>
 </div>
 
