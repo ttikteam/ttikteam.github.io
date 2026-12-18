@@ -1,0 +1,31 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "UZ99TC26BF.com.ttik.app"
+        ],
+        "components": [
+          {
+            "/": "/join/*"
+          },
+          {
+            "/": "/join*"
+          },
+          {
+            "/": "/join"
+          },
+          {
+            "/": "/p/*"
+          },
+          {
+            "/": "/p*"
+          },
+          {
+            "/": "/p"
+          }
+        ]
+      }
+    ]
+  }
+}

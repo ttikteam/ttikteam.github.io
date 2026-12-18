@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>ttik — 일본 가격과 한국 가격을 한눈에</title>
+<meta name="description" content="이거 어때? 일본 가격이랑 한국어 설명, ttik에서 같이 봐요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ttik 띡">
+<meta property="og:title" content="ttik — 일본 가격과 한국 가격을 한눈에">
+<meta property="og:description" content="이거 어때? 일본 가격이랑 한국어 설명, ttik에서 같이 봐요.">
+<meta property="og:image" content="https://ttik.co.kr/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="naver-site-verification" content="0b03d12a83dea43f0f298e8cdc4b7a47c020b23e">
+<meta name="apple-itunes-app" content="app-id=6799801905">
+<meta property="al:ios:app_store_id" content="6799801905">
+<meta property="al:ios:app_name" content="ttik">
+<meta property="al:ios:url" content="ttik://">
+<meta property="al:android:package" content="com.ttik.app">
+<meta property="al:android:app_name" content="ttik">
+<meta property="al:android:url" content="ttik://">
+<style>
+:root {
+  --bg: #FFFFFF; --canvas: #F4F5F7; --text: #0E0E10;
+  --subtle: #55565C; --muted: #90919A; --border: #E7E8EC;
+  --ink: #111111; --on-ink: #FFFFFF;
+  /* colors.accent from the app, which spends it only on links. The page was
+     entirely greyscale and read as a document rather than a product; this is
+     the one colour, and it stays rationed — numbers, the mark, the rule under
+     a claim. A second accent would make it a brochure. */
+  --accent: #0047FF; --accent-wash: #EDF1FF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F0F11; --canvas: #17181B; --text: #F4F4F6;
+    --subtle: #B4B5BC; --muted: #7E7F88; --border: #26272C;
+    --ink: #F4F4F6; --on-ink: #0F0F11;
+    /* #0047FF on near-black is 3.2:1 and vibrates; lifted until it reads. */
+    --accent: #7D9BFF; --accent-wash: #16192A;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+  line-height: 1.7; -webkit-font-smoothing: antialiased;
+  /* 한국어는 기본값이면 낱말 한가운데서 줄을 바꾼다(「이용 / 자 제보로」, 운영자 2026-10-23).
+     keep-all 은 띄어쓰기에서만 바꾸고, 너무 긴 낱말(주소·바코드)만 넘칠 때 자른다.
+     pretty 는 마지막 줄에 한 낱말만 남는 것을 줄인다(지원하는 브라우저에서만). */
+  word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty;
+}
+a { color: inherit; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+.mark { font-size: 22px; font-weight: 800; letter-spacing: -1px; text-decoration: none; }
+.nav a.small { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+
+.hero { display: grid; grid-template-columns: 1fr 300px; gap: 56px; align-items: center; padding: 64px 0 88px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .2px;
+  color: var(--subtle); background: var(--canvas); border-radius: 999px; padding: 6px 13px; }
+h1 { font-size: 46px; line-height: 1.22; letter-spacing: -1.8px; font-weight: 800; margin: 20px 0 0; }
+.hero p { font-size: 17px; color: var(--subtle); margin: 18px 0 0; max-width: 30em; }
+
+.phone { width: 290px; border-radius: 40px; background: var(--canvas); border: 1px solid var(--border);
+  padding: 11px; box-shadow: 0 20px 50px rgba(0,0,0,.10); }
+.phone.sm { width: 214px; padding: 8px; border-radius: 30px; }
+.screen { background: var(--bg); border-radius: 30px; overflow: hidden; display: block; }
+.phone.sm .screen { border-radius: 23px; }
+.screen img, .screen video { display: block; width: 100%; height: auto; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
+.step .n { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  border-radius: 999px; background: var(--accent); color: #FFFFFF; font-size: 13px; font-weight: 700; }
+.step h3 { font-size: 17px; letter-spacing: -.4px; margin: 14px 0 6px; }
+.step p { font-size: 14px; color: var(--subtle); margin: 0; }
+
+.shelf { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
+.shelf figure { margin: 0; }
+.shelf figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+.cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.cat { background: var(--bg); padding: 22px 18px; }
+.cat b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.8px; }
+.cat span { font-size: 13px; color: var(--muted); }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.stat { background: var(--bg); padding: 26px 22px; }
+.stat b { display: block; font-size: 40px; font-weight: 800; letter-spacing: -1.6px; color: var(--accent); }
+.stat span { font-size: 13px; color: var(--muted); }
+
+/* The store badges. Grey and unclickable until there is something to click:
+   a live-looking button that does nothing is worse than an honest "곧". */
+.gets { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+.get { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; background: var(--canvas); color: var(--muted);
+  font-size: 14px; font-weight: 600; }
+.get svg { width: 17px; height: 17px; fill: currentColor; }
+/* 나가 있는 스토어는 검은 단추. 회색 둘 사이에 하나만 살아 있으면 어디를 눌러야 하는지
+   설명이 필요 없습니다. */
+.get.live { background: var(--ink); color: var(--on-ink); border-color: var(--ink); text-decoration: none; }
+.soon { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+/* The one place the page raises its voice. Nothing else is set this large,
+   which is what makes it land. */
+.ache { margin-top: 96px; background: var(--accent-wash); border-radius: 24px; padding: 56px 48px; }
+.ache p.big { font-size: 30px; line-height: 1.4; letter-spacing: -1.1px; font-weight: 800;
+  margin: 0; max-width: 17em; }
+.ache p.small { font-size: 16px; color: var(--subtle); margin: 18px 0 0; max-width: 34em; }
+.ache .rule { width: 44px; height: 3px; background: var(--accent); border-radius: 3px; margin-bottom: 26px; }
+
+/* Where the prices come from. A comparison app that will not say is asking to
+   be taken on faith, and this is the first thing a stranger doubts. */
+.srcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.src { border: 1px solid var(--border); border-radius: 16px; padding: 24px 22px; }
+.src b { display: block; font-size: 15px; letter-spacing: -.3px; margin-bottom: 7px; }
+.src span { font-size: 13px; color: var(--subtle); }
+.src em { display: block; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .5px;
+  color: var(--accent); margin-bottom: 12px; }
+
+/* Sections arrive rather than being already there. Reduced-motion turns it
+   off entirely — the content is identical either way. */
+.rise { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+.rise.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise { opacity: 1; transform: none; transition: none; }
+}
+
+.sec { padding: 88px 0 0; }
+.sec h2 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .4px; margin: 0 0 26px; }
+.feats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.feat { background: var(--canvas); border-radius: 16px; padding: 26px 24px;
+  border-top: 3px solid var(--accent); }
+.feat h3 { font-size: 17px; letter-spacing: -.4px; margin: 0 0 7px; }
+.feat p { font-size: 14px; color: var(--subtle); margin: 0; }
+
+.note { margin-top: 88px; border: 1px solid var(--border); border-radius: 16px; padding: 26px 24px; }
+.note h3 { font-size: 16px; margin: 0 0 6px; }
+.note p { font-size: 14px; color: var(--subtle); margin: 0; }
+
+.foot { margin-top: 96px; padding: 28px 0 64px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; font-size: 13px; color: var(--muted); }
+.foot a { text-decoration: none; }
+.foot .sp { flex: 1; }
+
+.doc { max-width: 720px; }
+.doc h1 { font-size: 27px; letter-spacing: -.6px; margin: 0 0 4px; }
+.doc h2 { font-size: 17px; color: var(--text); margin: 40px 0 8px; letter-spacing: -.2px; }
+.doc h3 { font-size: 15px; margin: 26px 0 6px; }
+.doc p, .doc li { color: var(--subtle); }
+.doc li { margin: 4px 0; }
+.doc hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
+/* The invite code, on the one page somebody reads it off a screen to type it
+   into a phone. Wide-spaced and large because that is a transcription, and O
+   against 0 at body size is a wrong cart. */
+.doc p.code { font-size: 40px; font-weight: 800; letter-spacing: 8px; color: var(--accent);
+  background: var(--accent-wash); border-radius: 16px; padding: 22px 12px;
+  text-align: center; margin: 24px 0; }
+.doc #hint { text-align: center; font-size: 13px; color: var(--subtle); margin: 0 0 8px; }
+.doc a.cta { display: block; text-align: center; text-decoration: none;
+  background: var(--accent); color: #FFFFFF; font-size: 16px; font-weight: 700;
+  border-radius: 999px; padding: 16px 20px; margin: 0 0 8px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--subtle); }
+th { color: var(--text); font-weight: 600; }
+.back { display: inline-block; margin: 8px 0 26px; font-size: 14px; color: var(--muted); text-decoration: none; }
+
+/* ── 첫 화면 개편(2026-10-23, 운영자 「스타트업 느낌으로」) ─────────────────
+   바탕은 그대로 흑백 + 파랑 하나. 넓은 띠(.bleed)만 검은 바탕으로 리듬을 준다. */
+.bleed { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+/* 100vw 는 세로 스크롤바 폭까지 넣어 가로 스크롤이 생긴다 — 넘친 만큼은 잘라 낸다. */
+html, body { overflow-x: clip; }
+.nav .getbtn { font-size: 13px; font-weight: 700; color: var(--on-ink); background: var(--ink);
+  border-radius: 999px; padding: 8px 14px; text-decoration: none; margin-left: 18px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.pill .dot { display: inline-block; width: 7px; height: 7px; border-radius: 99px; background: var(--accent);
+  margin-right: 7px; vertical-align: 1px; box-shadow: 0 0 0 4px var(--accent-wash); }
+.trust { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; font-size: 13px; color: var(--muted); }
+.trust b { color: var(--text); font-weight: 700; }
+.stage { position: relative; }
+.stage::before { content: ''; position: absolute; inset: -40px -60px; z-index: -1;
+  background: radial-gradient(closest-side, var(--accent-wash), transparent 70%); }
+.chip { position: absolute; background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.10); font-size: 12px; color: var(--muted);
+  line-height: 1.35; white-space: nowrap; }
+.chip b { display: block; font-size: 15px; color: var(--text); letter-spacing: -.3px; }
+.chip.a { left: -78px; top: 34%; } .chip.b { right: -64px; top: 62%; }
+.chip.b b { color: var(--accent); }
+
+.band { background: #0B0B0D; color: #F4F4F6; }
+.band .in { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); padding: 44px 0; gap: 24px; }
+.nums b { display: block; font-size: 40px; font-weight: 800; letter-spacing: -1.6px; }
+.nums span { font-size: 13px; color: #9A9BA3; }
+
+.tour { padding: 84px 0 92px; margin-top: 96px; }
+.tour h2.t { font-size: 34px; letter-spacing: -1.2px; line-height: 1.25; margin: 0; font-weight: 800; }
+.tour p.t { color: #9A9BA3; margin: 12px 0 0; font-size: 16px; }
+.reel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 36px 24px 8px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.reel::-webkit-scrollbar { display: none; }
+.tcard { flex: 0 0 236px; margin: 0; scroll-snap-align: center; }
+.tcard img { width: 100%; height: auto; display: block; border-radius: 22px; border: 1px solid #222329; }
+@media (min-width: 1000px) { .reel { padding-left: calc(50vw - 456px); padding-right: calc(50vw - 456px); } }
+.reel-nav { display: flex; gap: 8px; margin-top: 18px; }
+.reel-nav button { width: 40px; height: 40px; border-radius: 99px; border: 1px solid #2B2C33; background: transparent;
+  color: #F4F4F6; font-size: 18px; cursor: pointer; }
+
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { border: 1px solid var(--border); border-radius: 18px; padding: 24px 22px; background: var(--bg); }
+.card .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-wash); color: var(--accent);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.card .ic svg { width: 21px; height: 21px; }
+.card h3 { font-size: 16px; letter-spacing: -.4px; margin: 0 0 6px; }
+.card p { font-size: 13.5px; color: var(--subtle); margin: 0; }
+.card .new { font-size: 10.5px; font-weight: 800; color: var(--accent); margin-left: 6px; letter-spacing: .3px; }
+.sec h2.lead { font-size: 30px; color: var(--text); letter-spacing: -1px; font-weight: 800; margin: 0 0 8px; }
+.sec p.lead { font-size: 15px; color: var(--subtle); margin: 0 0 30px; }
+
+.cta { margin-top: 104px; padding: 72px 0; text-align: center; }
+.cta h2 { font-size: 34px; letter-spacing: -1.2px; line-height: 1.3; margin: 0; font-weight: 800; }
+.cta p { color: #9A9BA3; margin: 12px 0 0; }
+.cta .gets { justify-content: center; }
+.cta .get { background: #17181C; border-color: #2B2C33; color: #7E7F88; }
+.cta .get.live { background: #FFFFFF; color: #0B0B0D; border-color: #FFFFFF; }
+
+@media (max-width: 760px) {
+  .chip { display: none; }
+  .nums { grid-template-columns: 1fr 1fr; } .nums div:last-child { grid-column: span 2; }
+  .nums b { font-size: 30px; }
+  .tour h2.t, .cta h2 { font-size: 26px; }
+  .grid6 { grid-template-columns: 1fr; }
+  .tcard { flex-basis: 70vw; }
+  .reel-nav { display: none; }
+  .sec h2.lead { font-size: 24px; }
+  .nav .small { display: none; }
+}
+
+/* ── 첫 화면 2차 개편(2026-10-23): 검은 첫 화면 + 스캔 화면 녹화, 숫자 카드, 순간 카드, 상품 띠 ── */
+.herob { background: #0B0B0D; color: #F4F4F6; overflow: hidden; }
+.herob .in { max-width: 960px; margin: 0 auto; padding: 0 24px; position: relative; }
+.herob .in::before { content: ''; position: absolute; right: -120px; top: 80px; width: 560px; height: 560px; z-index: 0;
+  background: radial-gradient(closest-side, rgba(0,71,255,.35), transparent 70%); pointer-events: none; }
+.herob .nav, .herob .hero { position: relative; z-index: 1; }
+.herob .mark { color: #FFFFFF; }
+.herob .nav a.small { color: #9A9BA3; }
+.herob .nav .getbtn { background: #FFFFFF; color: #0B0B0D; }
+.herob .hero { padding: 48px 0 96px; }
+.herob h1 em { color: #7D9BFF; }
+.herob .hero p { color: #B4B5BC; }
+.herob .pill { background: #17181C; color: #B4B5BC; }
+.herob .pill .dot { box-shadow: 0 0 0 4px rgba(0,71,255,.25); }
+.herob .get { background: #17181C; border-color: #2B2C33; color: #7E7F88; }
+.herob .get.live { background: #FFFFFF; color: #0B0B0D; border-color: #FFFFFF; }
+.herob .soon, .herob .trust { color: #7E7F88; }
+.herob .trust b { color: #F4F4F6; }
+.herob .phone { background: #17181C; border-color: #2B2C33; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.herob .screen { background: #FFFFFF; }
+
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 72px; }
+.kpi { border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; text-align: center; }
+.kpi span { font-size: 13px; color: var(--muted); }
+.kpi b { display: block; font-size: 38px; font-weight: 800; letter-spacing: -1.4px; color: var(--accent); margin-top: 4px; }
+.kpis + .asof { text-align: right; font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
+
+.moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.moment { margin: 0; }
+.moment .shot { border-radius: 20px; overflow: hidden; background: #0B0B0D; aspect-ratio: 640 / 525; }
+.moment .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.moment h3 { font-size: 18px; letter-spacing: -.5px; margin: 18px 0 6px; }
+.moment p { font-size: 14px; color: var(--subtle); margin: 0; }
+
+.shelfband { margin-top: 96px; background: var(--canvas); padding: 64px 0 70px; }
+.shelfband .in { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+.marquee { overflow: hidden; margin-top: 30px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.mtrack { display: flex; gap: 14px; width: max-content; animation: slide 70s linear infinite; }
+.marquee:hover .mtrack { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+.pcard { width: 172px; flex: 0 0 auto; background: var(--bg); border-radius: 18px; padding: 16px 16px 14px;
+  border: 1px solid var(--border); }
+.pcard img { width: 100%; height: auto; display: block; border-radius: 10px; background: #FFFFFF; }
+.pcard .b { display: block; font-size: 12px; color: var(--muted); margin-top: 12px; }
+.pcard .n { display: block; font-size: 14px; font-weight: 700; letter-spacing: -.3px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .mtrack { animation: none; } .marquee { overflow-x: auto; } }
+
+.rows { display: grid; gap: 72px; }
+.row { display: grid; grid-template-columns: 1fr 260px; gap: 56px; align-items: center; }
+.row.flip { grid-template-columns: 260px 1fr; }
+.row.flip .txt { order: 2; }
+.row .tag { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: .3px; }
+.row h3 { font-size: 28px; letter-spacing: -1px; line-height: 1.3; margin: 10px 0 12px; }
+.row p { font-size: 15px; color: var(--subtle); margin: 0; max-width: 28em; }
+.row .phone { width: 260px; }
+
+@media (max-width: 760px) {
+  .herob .hero { padding: 24px 0 64px; }
+  .herob .in::before { right: -200px; top: 360px; }
+  .kpis, .moments { grid-template-columns: 1fr; }
+  .kpi b { font-size: 32px; }
+  .row, .row.flip { grid-template-columns: 1fr; gap: 28px; }
+  .row.flip .txt { order: 0; }
+  .row .phone { margin: 0 auto; width: 240px; }
+  .row h3 { font-size: 23px; }
+  .pcard { width: 148px; }
+}
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 44px; padding: 40px 0 64px; }
+  .phone { margin: 0 auto; }
+  h1 { font-size: 34px; letter-spacing: -1.2px; }
+  .stats, .feats, .steps, .srcs { grid-template-columns: 1fr; }
+  .cats { grid-template-columns: repeat(2, 1fr); }
+  .steps { gap: 32px; }
+  .ache { padding: 40px 26px; border-radius: 20px; }
+  .ache p.big { font-size: 23px; letter-spacing: -.7px; }
+  .stat b { font-size: 32px; }
+}
+</style>
+</head>
+<body><div class="wrap"><div class="nav">
+  <a class="mark" href="./">ttik</a>
+  <div>
+    <a class="small" href="#features">기능</a>
+    <a class="small" href="mailto:ttikteam@gmail.com">문의</a>
+  </div>
+</div>
+<div class="doc" id="product">
+  <p id="loading">상품을 불러오는 중…</p>
+  <div id="card" hidden>
+    <img id="img" alt="" hidden>
+    <p class="brand" id="brand"></p>
+    <h1 id="name"></h1>
+    <p class="prices">
+      <span id="jp"></span>
+      <span id="kr"></span>
+    </p>
+    <p><a class="cta" id="openlink" href="#">ttik 앱에서 보기</a></p>
+    <p id="hint">앱이 열리지 않으면 눌러주세요. 앱이 없으면 스토어로 안내해드려요.</p>
+  </div>
+  <p id="missing" hidden>이 상품은 아직 ttik에 없어요. 앱에서 바코드를 찍으면 등록을 요청할 수 있어요.</p>
+  <p id="nojan" hidden>공유 링크가 아니라 이 페이지에 바로 오셨네요.</p>
+  <p>ttik은 일본 매장에서 바코드를 찍으면 그 상품이 무엇인지, 얼마인지,
+     한국에서는 얼마인지 알려주는 앱이에요.</p>
+  <p><a class="back" href="../">← ttik 소개 보기</a></p>
+</div>
+<style>
+  #product img { width: 160px; height: 160px; object-fit: contain; border-radius: 16px; background: #f1f2f4; display: block; margin: 0 0 16px; }
+  #product .brand { color: #8e8e93; margin: 0 0 4px; font-size: 14px; }
+  #product h1 { margin: 0 0 12px; font-size: 22px; line-height: 1.35; }
+  #product .prices { display: flex; gap: 16px; margin: 0 0 20px; font-size: 15px; }
+  #product .prices span:empty { display: none; }
+</style>
+<script>
+  var STORE_IOS = 'https://apps.apple.com/kr/app/id6799801905';
+  var STORE_ANDROID = 'https://play.google.com/store/apps/details?id=com.ttik.app';
+  var SUPABASE = 'https://xlggykowyigtoybnzasd.supabase.co';
+  var KEY = 'sb_publishable_Fa8lkrfIIpt8cdWtr6R6tw_QJ1KSira';
+
+  // 숫자만. 이 값이 그대로 Supabase 주소에 붙으므로, 검증이 없으면
+  // ?jan=123%26select%3D* 같은 것이 쿼리를 바꿉니다. 그 표는 전부 공개라
+  // 새어 나갈 것은 없지만, 주소에 붙는 값은 모양을 정해 두는 것이 맞습니다.
+  var q = new URLSearchParams(location.search).get('jan');
+  var m = q ? [null, q] : location.pathname.match(/\/p\/(\d{8,14})/);
+  var jan = m && /^\d{8,14}$/.test(m[1]) ? m[1] : null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (!jan) {
+    $('loading').hidden = true; $('nojan').hidden = false;
+  } else {
+    var store = /android/i.test(navigator.userAgent) ? STORE_ANDROID : STORE_IOS;
+    // 앱을 열고, 없으면 스토어로. join 페이지와 같은 방식 — 앱이 열렸으면 이
+    // 페이지가 뒤로 밀려 visibilityState 가 말해 줍니다.
+    function go() {
+      window.location.href = 'ttik://p?barcode=' + jan;
+      setTimeout(function () {
+        if (document.visibilityState === 'visible') window.location.href = store;
+      }, 2000);
+    }
+    $('openlink').addEventListener('click', function (e) { e.preventDefault(); go(); });
+
+    fetch(SUPABASE + '/rest/v1/japan_products?select=kr_search_keyword,brand_kr,image_url,list_price_yen,kr_price_krw&hidden=eq.false&jan_code=eq.' + jan,
+      { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        $('loading').hidden = true;
+        var p = rows && rows[0];
+        if (!p) { $('missing').hidden = false; return; }
+        if (p.image_url) { $('img').src = p.image_url; $('img').hidden = false; }
+        $('brand').textContent = p.brand_kr || '';
+        $('name').textContent = p.kr_search_keyword || jan;
+        document.title = (p.kr_search_keyword || 'ttik') + ' — ttik';
+        if (p.list_price_yen) $('jp').textContent = '일본 정가 ¥' + p.list_price_yen.toLocaleString();
+        if (p.kr_price_krw) $('kr').textContent = '한국 ' + p.kr_price_krw.toLocaleString() + '원';
+        $('card').hidden = false;
+      })
+      .catch(function () { $('loading').hidden = true; $('missing').hidden = false; });
+  }
+</script>
+<div class="foot">
+  <a href="./">ttik</a><a href="./privacy.html">개인정보 처리방침</a><a href="./terms.html">이용약관</a><a href="./delete-account.html">계정 삭제</a>
+  <p style="margin-top:12px">문의 <a href="mailto:ttikteam@gmail.com">ttikteam@gmail.com</a></p>
+</div></div>
+<script>
+document.querySelectorAll('[data-rise]').forEach(function (el) { el.classList.add('rise'); });
+var io = new IntersectionObserver(function (entries) {
+  entries.forEach(function (e) {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+  });
+}, { rootMargin: '0px 0px -12% 0px' });
+document.querySelectorAll('.rise').forEach(function (el) { io.observe(el); });
+// Nothing about an entrance is worth a blank page. If the observer has not run
+// by now — a hidden tab that never paints, an engine that throttles it, a bug
+// of mine — everything simply appears. The animation is the enhancement; the
+// words are the page.
+setTimeout(function () {
+  document.querySelectorAll('.rise').forEach(function (el) { el.classList.add('in'); });
+}, 2500);
+// 「띡, 이렇게 써요」 줄의 ‹ › 단추. 손가락·트랙패드로 넘기는 것이 먼저고, 이것은 마우스용.
+var reel = document.getElementById('reel');
+document.querySelectorAll('.reel-nav button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (reel) reel.scrollBy({ left: Number(b.dataset.dir) * 252 * 2, behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
