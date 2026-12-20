@@ -158,6 +158,8 @@ h1 { font-size: 46px; line-height: 1.22; letter-spacing: -1.8px; font-weight: 80
 .doc p, .doc li { color: var(--subtle); }
 .doc li { margin: 4px 0; }
 .doc hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
+.doc figure.shot { margin: 14px 0 16px; padding: 18px; border-radius: 16px; background: #F3F4F6; text-align: center; }
+.doc figure.shot img { max-width: 100%; width: 300px; height: auto; border-radius: 12px; display: block; margin: 0 auto; }
 /* The invite code, on the one page somebody reads it off a screen to type it
    into a phone. Wide-spaced and large because that is a transcription, and O
    against 0 at body size is a wrong cart. */
@@ -388,8 +390,11 @@ html, body { overflow-x: clip; }
     }
     $('openlink').addEventListener('click', function (e) { e.preventDefault(); go(); });
 
-    fetch(SUPABASE + '/rest/v1/japan_products?select=kr_search_keyword,brand_kr,image_url,list_price_yen,kr_price_krw&hidden=eq.false&jan_code=eq.' + jan,
-      { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+    // 표를 직접 읽지 않고 서버 함수로 읽습니다(1608 product_lookup) — 표의 읽기 권한은 닫힐 예정.
+    fetch(SUPABASE + '/rest/v1/rpc/product_lookup?select=kr_search_keyword,brand_kr,image_url,list_price_yen,kr_price_krw&hidden=eq.false',
+      { method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_forms: [jan] }) })
       .then(function (r) { return r.json(); })
       .then(function (rows) {
         $('loading').hidden = true;
